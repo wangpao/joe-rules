@@ -43,13 +43,13 @@
 
 ## CN CIDR 数据
 
-`cn-cidr.list` 合并 IPv4 与 IPv6，分别使用 `IP-CIDR,网段` 和 `IP-CIDR6,网段`，不附策略字段；Joe 加载时绑定 DIRECT。只在域名规则之后作为兜底使用。它表示 DB-IP 判定为 CN 的 IP 范围，不等同于中国服务的全部地址。
+`cn-cidr.list` 合并 IPv4 与 IPv6，分别使用 `IP-CIDR,网段` 和 `IP-CIDR6,网段`，不附策略字段；Joe 加载时绑定 DIRECT。只在域名规则之后作为兜底使用。它基于国内主流运营商真实 BGP 路由表聚合，不等同于中国服务的全部海外/Anycast 地址。
 
-来源：[DB-IP IP to Country Lite](https://db-ip.com/db/download/ip-to-country-lite)，每月更新，Lite 覆盖率与精度低于其完整版。**IP Geolocation by DB-IP (https://db-ip.com)**。本衍生数据按 **CC BY 4.0** 提供，完整许可见 [LICENSE-CIDR.txt](LICENSE-CIDR.txt)，不适用域名数据和脚本的 MIT 许可。分发时保留来源、许可和修改说明；DB-IP 不为 Joe 背书。
+来源：[gaoyifan/china-operator-ip](https://github.com/gaoyifan/china-operator-ip)（`ip-lists` 分支的 `china.txt` 与 `china6.txt`），MIT 许可，包含电信、联通、移动、教育网等国内运营商 BGP 公告网段，覆盖中国大陆实际路由边界。
 
-修改内容：仅筛选 country == CN 的记录，将起止地址转换为精确 CIDR，并合并相邻可聚合网段。数据月份、源下载链接和 SHA-256 都记录在 `.list` 头部，不另存 JSON 或重复 IPv4/IPv6 文件。
+修改内容：严格校验 IPv4/IPv6 网段格式，去重并合并相邻/重叠网段以最小化聚合，并转换为 Surge `IP-CIDR` / `IP-CIDR6` 行。上游 commit、日期、源下载链接和 SHA-256 都记录在 `.list` 头部，不另存 JSON 或重复 IPv4/IPv6 文件。
 
-独立的 **Update CN CIDR** 工作流每周一北京时间 06:23 检查当月数据（已收录当月时跳过下载），也可手动运行。新版产生独立 PR，审核合并后发布；源文件不可用、格式错误或地址覆盖总量变动超过 10% 时失败并保留已发布文件。构建校验转换前后地址覆盖完全一致、无重复、无重叠且最小聚合。这些检查不代表地理定位准确性验证。
+独立的 **Update CN CIDR** 工作流每周一北京时间 06:23 检查上游最新 commit（未变化时跳过下载），也可手动运行。新版产生独立 PR，审核合并后发布；源文件不可用、格式错误或地址覆盖总量变动超过 10% 时失败并保留已发布文件。构建校验转换前后地址覆盖完全一致、无重复、无重叠且最小聚合。这些检查不代表路由连通性验证。
 
 ## GitHub Actions 自动更新
 
@@ -113,4 +113,4 @@ python3 scripts/test_rules.py
 
 [Apple 网络端点说明](https://support.apple.com/en-us/101555) 与 [Microsoft 更新端点说明](https://learn.microsoft.com/en-us/troubleshoot/windows-client/installing-updates-features-roles/windows-update-issues-troubleshooting) 用于核对功能边界；实际域名从 MIT 上游派生。官方文章正文未复制进仓库。
 
-修改：按服务筛选、收窄部分域名为具体子域或精确主机、去重、分组、添加 Joe 路由策略和自动检查。上游不代表为 Joe 的策略或连接效果背书。仓库工具与衍生域名集按 MIT 提供（CN CIDR 数据按 CC BY 4.0 提供），上游版权声明保留在 LICENSE。
+修改：按服务筛选、收窄部分域名为具体子域或精确主机、去重、分组、添加 Joe 路由策略和自动检查。上游不代表为 Joe 的策略或连接效果背书。仓库工具与衍生规则集（含域名与 CN CIDR 数据）均按 MIT 提供，上游版权声明保留在 [LICENSE](LICENSE)。

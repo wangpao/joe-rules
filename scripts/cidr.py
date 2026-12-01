@@ -1,15 +1,19 @@
 #!/usr/bin/env python3
-"""Build exact CN CIDRs from a local DB-IP Country Lite CSV.gz (stdlib only)."""
+"""Build exact CN CIDRs from gaoyifan/china-operator-ip (stdlib only)."""
 import argparse
-import csv
-import gzip
 import hashlib
 import ipaddress as ip
-import datetime
-import tempfile
-import urllib.request
+import json
+import os
 from pathlib import Path
 import re
+import urllib.request
+
+UPSTREAM_REPO = 'gaoyifan/china-operator-ip'
+UPSTREAM_BRANCH = 'ip-lists'
+USER_AGENT = 'joe-rules/1.0 (+https://github.com/wangpao/joe-rules)'
+SHA_RE = re.compile(r'^[0-9a-f]{40}$')
+DATE_RE = re.compile(r'^\d{4}-\d{2}-\d{2}$')
 
 
 def merged(ranges):
@@ -22,32 +26,59 @@ def merged(ranges):
     return result
 
 
-def build(source, release):
-    ranges = {4: [], 6: []}
-    counts = {4: 0, 6: 0}
-    last = {}
-    rows = 0
-    with gzip.open(source, 'rt', encoding='utf-8', newline='') as stream:
-        for row in csv.reader(stream):
-            rows += 1
-            if len(row) != 3:
-                raise ValueError(f'Invalid CSV row {rows}')
-            start, end = ip.ip_address(row[0]), ip.ip_address(row[1])
-            version = start.version
-            if version != end.version or int(start) > int(end):
-                raise ValueError(f'Invalid IP interval at row {rows}')
-            if int(start) <= last.get(version, -1):
-                raise ValueError(f'Overlapping or unsorted source at row {rows}')
-            last[version] = int(end)
-            if row[2] == 'CN':
-                ranges[version].append((int(start), int(end)))
-                counts[version] += 1
+def http_get(url, accept=None, timeout=120):
+    headers = {'User-Agent': USER_AGENT}
+    if accept:
+        headers['Accept'] = accept
+    token = os.environ.get('GITHUB_TOKEN')
+    if token and url.startswith('https://api.github.com/'):
+        headers['Authorization'] = f'Bearer {token}'
+    request = urllib.request.Request(url, headers=headers)
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        return response.read()
+
+
+def fetch_latest_commit():
+    url = f'https://api.github.com/repos/{UPSTREAM_REPO}/commits/{UPSTREAM_BRANCH}'
+    payload = json.loads(http_get(url, accept='application/vnd.github+json', timeout=60).decode('utf-8'))
+    sha = payload['sha']
+    if not SHA_RE.fullmatch(sha):
+        raise ValueError(f'Invalid upstream commit SHA: {sha}')
+    commit_info = payload['commit']
+    raw_date = (commit_info.get('committer') or commit_info.get('author') or {}).get('date', '')
+    release_date = raw_date[:10]
+    if not DATE_RE.fullmatch(release_date):
+        raise ValueError(f'Invalid upstream commit date: {raw_date}')
+    return sha, release_date
+
+
+def parse_cidr_lines(raw_bytes, version):
+    ranges = []
+    for lineno, line in enumerate(raw_bytes.decode('utf-8').splitlines(), 1):
+        text = line.split('#', 1)[0].strip()
+        if not text:
+            continue
+        net = ip.ip_network(text, strict=True)
+        if net.version != version:
+            raise ValueError(f'Expected IPv{version} network at line {lineno}: {text}')
+        if net.prefixlen == 0:
+            raise ValueError(f'Default route is forbidden at line {lineno}: {text}')
+        ranges.append((int(net.network_address), int(net.broadcast_address)))
+    if not ranges:
+        raise ValueError(f'No CN IPv{version} records')
+    return ranges
+
+
+def build(ipv4_bytes, ipv6_bytes, revision, release_date):
+    if not SHA_RE.fullmatch(revision):
+        raise ValueError(f'Invalid upstream revision: {revision}')
+    if not DATE_RE.fullmatch(release_date):
+        raise ValueError(f'Invalid release date: {release_date}')
+
+    raw_by_version = {4: ipv4_bytes, 6: ipv6_bytes}
     networks = {}
-    stats = {}
     for version, address in [(4, ip.IPv4Address), (6, ip.IPv6Address)]:
-        if not ranges[version]:
-            raise ValueError(f'No CN IPv{version} records')
-        intervals = merged(ranges[version])
+        intervals = merged(parse_cidr_lines(raw_by_version[version], version))
         nets = [net for start, end in intervals
                 for net in ip.summarize_address_range(address(start), address(end))]
         # Exact interval equality proves neither extra addresses nor missing addresses.
@@ -57,33 +88,37 @@ def build(source, release):
         if nets != list(ip.collapse_addresses(nets)):
             raise ValueError('CIDRs are not minimally aggregated')
         networks[version] = [str(n) for n in nets]
-        stats[f'ipv{version}'] = {
-            'source_cn_rows': counts[version], 'cidr_count': len(nets),
-            'address_count': str(sum(end - start + 1 for start, end in intervals)),
-        }
-    lines = ["# Joe CN CIDR — DIRECT fallback", f"# Release: {release}",
-        "# IP Geolocation by DB-IP (https://db-ip.com)",
-        "# License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/",
-        "# License text: LICENSE-CIDR.txt",
-        "# Changes: selected CN; exact range-to-CIDR conversion and aggregation.",
-        f"# Source: https://download.db-ip.com/free/dbip-country-lite-{release}.csv.gz",
-        f"# Source SHA256: {hashlib.sha256(source.read_bytes()).hexdigest()}"]
+
+    v4_sha = hashlib.sha256(ipv4_bytes).hexdigest()
+    v6_sha = hashlib.sha256(ipv6_bytes).hexdigest()
+    lines = [
+        '# Joe CN CIDR — DIRECT fallback',
+        f'# Upstream: {UPSTREAM_REPO} @ {revision} ({release_date})',
+        '# License: MIT; see LICENSE.',
+        f'# Source IPv4: https://raw.githubusercontent.com/{UPSTREAM_REPO}/{revision}/china.txt',
+        f'# Source IPv4 SHA256: {v4_sha}',
+        f'# Source IPv6: https://raw.githubusercontent.com/{UPSTREAM_REPO}/{revision}/china6.txt',
+        f'# Source IPv6 SHA256: {v6_sha}',
+        '# Changes: normalized and minimally aggregated into Surge IP-CIDR / IP-CIDR6 rules.',
+    ]
     for version in (4, 6):
-        lines += ["", f"# ===== IPv{version} ({len(networks[version])}) ====="]
-        kind = "IP-CIDR" if version == 4 else "IP-CIDR6"
-        lines += [f"{kind},{net}" for net in networks[version]]
-    return "\n".join(lines) + "\n"
+        lines += ['', f'# ===== IPv{version} ({len(networks[version])}) =====']
+        kind = 'IP-CIDR' if version == 4 else 'IP-CIDR6'
+        lines += [f'{kind},{net}' for net in networks[version]]
+    return '\n'.join(lines) + '\n'
 
 
 def check(text):
     groups = {4: [], 6: []}
     for line in text.splitlines():
-        if not line or line.startswith('#'): continue
+        if not line or line.startswith('#'):
+            continue
         kind, value = line.split(',')
         net = ip.ip_network(value, strict=True)
         if kind != {4: 'IP-CIDR', 6: 'IP-CIDR6'}[net.version]:
             raise ValueError('Address family mismatch')
-        if net.prefixlen == 0: raise ValueError('Default route is forbidden')
+        if net.prefixlen == 0:
+            raise ValueError('Default route is forbidden')
         groups[net.version].append(net)
     for nets in groups.values():
         if not nets or nets != list(ip.collapse_addresses(nets)):
@@ -94,32 +129,35 @@ def check(text):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('command', choices=['check', 'update'])
-    p.add_argument('--source', type=Path)
-    p.add_argument('--release', default=datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m'))
+    p.add_argument('--ipv4', type=Path)
+    p.add_argument('--ipv6', type=Path)
+    p.add_argument('--revision')
+    p.add_argument('--date')
     p.add_argument('--output', type=Path, default=Path(__file__).resolve().parents[1] / 'cn-cidr.list')
+    p.add_argument('--allow-large-change', action='store_true')
     args = p.parse_args()
-    if not re.fullmatch(r'\d{4}-(0[1-9]|1[0-2])', args.release): p.error('Invalid release')
+
     before = args.output.read_text() if args.output.exists() else None
     if args.command == 'check':
-        print(check(before)); return
-    if args.source:
-        result = build(args.source, args.release)
+        print(check(before))
+        return
+
+    if args.ipv4 or args.ipv6:
+        if not (args.ipv4 and args.ipv6 and args.revision and args.date):
+            p.error('--ipv4 and --ipv6 require --revision and --date')
+        result = build(args.ipv4.read_bytes(), args.ipv6.read_bytes(), args.revision, args.date)
     else:
-        if before and f'# Release: {args.release}\n' in before:
-            check(before); print('Current monthly release already present.'); return
-        url = f'https://download.db-ip.com/free/dbip-country-lite-{args.release}.csv.gz'
-        # Identify this downloader explicitly; DB-IP rejects urllib's default User-Agent.
-        request = urllib.request.Request(url, headers={
-            'User-Agent': 'joe-rules/1.0 (+https://github.com/wangpao/joe-rules)',
-        })
-        with tempfile.TemporaryDirectory() as tmp:
-            source = Path(tmp) / 'source.csv.gz'
-            with urllib.request.urlopen(request, timeout=120) as response, source.open('wb') as out:
-                import shutil
-                shutil.copyfileobj(response, out)
-            result = build(source, args.release)
+        revision, release_date = fetch_latest_commit()
+        if before and f'# Upstream: {UPSTREAM_REPO} @ {revision} (' in before:
+            check(before)
+            print('Current upstream revision already present.')
+            return
+        v4_url = f'https://raw.githubusercontent.com/{UPSTREAM_REPO}/{revision}/china.txt'
+        v6_url = f'https://raw.githubusercontent.com/{UPSTREAM_REPO}/{revision}/china6.txt'
+        result = build(http_get(v4_url), http_get(v6_url), revision, release_date)
+
     coverage = check(result)
-    if before:
+    if before and not args.allow_large_change:
         old = check(before)
         if any(abs(coverage[v] - old[v]) > old[v] * 0.1 for v in old):
             raise ValueError('Address coverage changed by more than 10%; manual review required')
@@ -127,4 +165,5 @@ def main():
     print('Validated exact CN coverage:', coverage)
 
 
-if __name__ == '__main__': main()
+if __name__ == '__main__':
+    main()

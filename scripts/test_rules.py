@@ -14,7 +14,7 @@ class RoutingTests(unittest.TestCase):
             return None
         for host in ('mesu.apple.com','officecdn.microsoft.com','dl.steam.clngaa.com'):
             self.assertEqual(route(host),'global-direct.list')
-        for host in ('chatgpt.com','raw.githubusercontent.com','www.youtube.com','steamcommunity.com','WWW.GOOGLE.COM.'):
+        for host in ('chatgpt.com','raw.githubusercontent.com','www.youtube.com','steamcommunity.com','WWW.GOOGLE.COM.','clientservices.googleapis.com','update.googleapis.com'):
             self.assertEqual(route(host),'explicit-proxy.list')
         self.assertEqual(route('api.bilibili.com'),'cn-services.list')
         for host in ('wetv.qq.com','evilbilibili.com','google.com.evil.net','customer.akamaized.net','random.livekit.cloud','icloud.com','store.steampowered.com'):
@@ -115,7 +115,7 @@ class RoutingTests(unittest.TestCase):
         for safe_host in (
             'grindr.mobi','cdns.grindr.com','mesu.apple.com','amp-api.fitness.apple.com',
             'www.youtube.com','x.com','www.google.com','weixin.qq.com','www.baidu.com',
-            'app.10010.com','www.taobao.com',
+            'app.10010.com','www.taobao.com','clientservices.googleapis.com','update.googleapis.com',
         ):
             self.assertFalse(matches_ads(safe_host),f'Expected {safe_host} NOT to match {r.ADS_FILE}')
 

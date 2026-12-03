@@ -32,15 +32,30 @@ DOMAIN-SUFFIX,meet.google.com
 
 # ===== Google 产品资源 =====
 # @sources: google
-# 用户内容及明确列出的资源/认证主机；不扩展到 googleapis.com 或 gstatic.com 全域。
+# 用户内容及明确列出的资源/认证/Chrome 地区种子与更新主机；不扩展到 googleapis.com 或 gstatic.com 全域，避免截胡广告屏蔽与细分分流。
+# @allow-cn: full:clientservices.googleapis.com
+# @allow-cn: full:connectivitycheck.gstatic.com
+# @allow-cn: full:dl.google.com
+# @allow-cn: full:fonts.googleapis.com
+# @allow-cn: full:fonts.gstatic.com
+# @allow-cn: full:redirector.gvt1.com
+# @allow-cn: full:safebrowsing.googleapis.com
 # @allow-cn: full:ssl.gstatic.com
-# 上游 @cn 不是直连保证。本版将该 Google 共享静态资源主机与 Google 服务统一送至用户代理；仅精确主机，不扩大至 gstatic.com。
+# @allow-cn: full:update.googleapis.com
 # @allow-cn: full:www.gstatic.com
-# 上游 @cn 不是直连保证。本版将该 Google 共享静态资源主机与 Google 服务统一送至用户代理；仅精确主机，不扩大至 gstatic.com。
+# 上游 @cn 不是直连保证（这些主机在本地 DNS 常解析为中国 IP）。本版将这些明确列出的 Google/Chrome 共享资源、地区种子与更新主机与 Google 服务统一送至用户代理；仅精确主机，不扩大至 googleapis.com、gstatic.com 或 gvt1.com。
 DOMAIN-SUFFIX,googleusercontent.com
 DOMAIN,accounts.googleapis.com
+DOMAIN,clientservices.googleapis.com
+DOMAIN,connectivitycheck.gstatic.com
+DOMAIN,dl.google.com
+DOMAIN,fonts.googleapis.com
+DOMAIN,fonts.gstatic.com
 DOMAIN,oauth2.googleapis.com
+DOMAIN,redirector.gvt1.com
+DOMAIN,safebrowsing.googleapis.com
 DOMAIN,ssl.gstatic.com
+DOMAIN,update.googleapis.com
 DOMAIN,www.gstatic.com
 
 # ===== YouTube =====

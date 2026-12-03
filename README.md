@@ -90,7 +90,7 @@ DOMAIN-SUFFIX,xmcdn.com
 
 组内按域名字母排序。共享规则只保留一次；部分组可仅备注其已由其他组覆盖。新增服务时补上 `@sources`，无需维护另一份映射配置。来源不明确的规则应先核实再加入。
 
-`explicit-proxy.list` 中精确的 `ssl.gstatic.com` 和 `www.gstatic.com` 使用 `@allow-cn` 备注记录已审阅的上游属性覆盖：本版选择与 Google 服务一起代理；没有扩大为整个 gstatic.com。`@cn` 不是速度或可用性保证，该决定仍可修改。
+`explicit-proxy.list` 中精确的 `ssl.gstatic.com`、`www.gstatic.com`、`clientservices.googleapis.com`、`update.googleapis.com` 等明确列出的 Google/Chrome 共享资源、地区种子与更新主机使用 `@allow-cn` 备注记录已审阅的上游属性覆盖：本版选择与 Google 服务一起代理；没有扩大为整个 `googleapis.com`、`gstatic.com` 或 `gvt1.com`。`@cn` 不是速度或可用性保证，该决定仍可修改。
 
 ## 本地检查
 

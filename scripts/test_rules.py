@@ -108,6 +108,7 @@ class RoutingTests(unittest.TestCase):
             'cached-ad-a.fyber.com','cdn.chinaliftoff-creatives.io','sdkc.vervegroupinc.net',
             'braze-images.com','api-access.pangolin-sdk-toutiao1.com','p4-lm.adukwai.com','pro.bugly.qq.com',
             'imasdk.googleapis.com','x.everestop.io','pok.mintegral.net','api2.deepinstall.com','idfa2.shuzilm.cn',
+            'ep7.facebook.com','himpressions.aflink.com','ingest.sk-diagnostics.com',
         ):
             self.assertTrue(matches_ads(ad_host),f'Expected {ad_host} to match {r.ADS_FILE}')
         for safe_host in (

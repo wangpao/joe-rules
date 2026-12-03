@@ -108,6 +108,7 @@ DOMAIN-SUFFIX,analytics.tiktok.com
 DOMAIN-SUFFIX,events.redditmedia.com
 DOMAIN-SUFFIX,pixel.facebook.com
 DOMAIN-SUFFIX,tr.snapchat.com
+DOMAIN,ep7.facebook.com
 
 # ===== Apple 遥测与广告（不影响核心服务） =====
 # 仅拦截广告与系统遥测端点，不触及系统更新与核心服务。
@@ -125,6 +126,7 @@ DOMAIN-SUFFIX,adjust.com
 DOMAIN-SUFFIX,adjust.io
 DOMAIN-SUFFIX,adjust.net.in
 DOMAIN-SUFFIX,adjust.world
+DOMAIN-SUFFIX,aflink.com
 DOMAIN-SUFFIX,appsflyer.com
 DOMAIN-SUFFIX,appsflyersdk.com
 DOMAIN-SUFFIX,braze-images.com
@@ -142,6 +144,7 @@ DOMAIN-SUFFIX,mixpanel.com
 DOMAIN-SUFFIX,onesignal.com
 DOMAIN-SUFFIX,scorecardresearch.com
 DOMAIN-SUFFIX,singular.net
+DOMAIN-SUFFIX,sk-diagnostics.com
 DOMAIN-SUFFIX,umeng.com
 DOMAIN-SUFFIX,umengcloud.com
 

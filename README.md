@@ -6,7 +6,7 @@
 
 | 文件 | 用途 | 原始首版 |
 | --- | --- | --- |
-| [ads.list](ads.list) | 精简移动 App 去广告规则（海外移动广告 SDK、SSP/DSP 竞价、归因与遥测，MIT 人工维护） | 11 个平台组，132 条 |
+| [ads.list](ads.list) | 精简移动 App 去广告规则（海外移动广告 SDK、SSP/DSP 竞价、归因与遥测，MIT 人工维护） | 11 个平台组，135 条 |
 | [youtube.list](youtube.list) | YouTube 单独代理规则（同步保留于 `explicit-proxy.list`，按需置顶分流） | 1 个服务组，174 条 |
 | [x.list](x.list) | X / Twitter 单独代理规则（同步保留于 `explicit-proxy.list`，按需置顶分流） | 1 个服务组，23 条 |
 | [chatgpt.list](chatgpt.list) | ChatGPT / OpenAI / Sora 单独代理规则（同步保留于 `explicit-proxy.list`，按需置顶分流） | 1 个服务组，20 条 |

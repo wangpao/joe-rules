@@ -94,4 +94,45 @@ class RoutingTests(unittest.TestCase):
         changes,_=r.update(again,old,new,'b'*40,'PROXY',reserved=[('domain','reserved.com')])
         self.assertEqual(changes,[])
 
+    def test_ads_list_valid_and_safe(self):
+        docs={f:r.parse((r.ROOT/f).read_text()) for f in r.FILES}
+        ads_doc=r.parse((r.ROOT/r.ADS_FILE).read_text(),require_upstream=False)
+        r.check_ads(ads_doc,docs)
+        self.assertEqual(r.parse(r.render(ads_doc),require_upstream=False),ads_doc)
+        ads_rules=r.all_rules(ads_doc)
+        def matches_ads(host):
+            host=host.lower().rstrip('.')
+            return any(host==d if k=='full' else r.within(host,d) for k,d in ads_rules)
+        for ad_host in (
+            'googleads.g.doubleclick.net','api3.4dvertible.com','prod-e.axon.ai',
+            'cached-ad-a.fyber.com','cdn.chinaliftoff-creatives.io','sdkc.vervegroupinc.net',
+            'braze-images.com','api-access.pangolin-sdk-toutiao1.com','p4-lm.adukwai.com','pro.bugly.qq.com',
+        ):
+            self.assertTrue(matches_ads(ad_host),f'Expected {ad_host} to match {r.ADS_FILE}')
+        for safe_host in (
+            'grindr.mobi','cdns.grindr.com','mesu.apple.com','amp-api.fitness.apple.com',
+            'www.youtube.com','x.com','www.google.com','weixin.qq.com','www.baidu.com',
+            'app.10010.com','www.taobao.com',
+        ):
+            self.assertFalse(matches_ads(safe_host),f'Expected {safe_host} NOT to match {r.ADS_FILE}')
+
+    def test_ads_conflict_semantics(self):
+        direct=r.ListFile([], 'a'*40,[r.Group('d',rules=[('full','mesu.apple.com')])])
+        cn=r.ListFile([], 'a'*40,[r.Group('c',rules=[('domain','baidu.com'),('domain','weixin.qq.com')])])
+        routing={'global-direct.list':direct,'cn-services.list':cn}
+        # Narrower ad subdomain under a broad cn-services parent is allowed.
+        ok_ads=r.ListFile([],'',[r.Group('a',rules=[('domain','mobads.baidu.com')])])
+        r.check_ads(ok_ads,routing)
+        # Internal overlap inside ads.list is rejected.
+        dup_ads=r.ListFile([],'',[r.Group('a',rules=[('domain','doubleclick.net'),('full','googleads.g.doubleclick.net')])])
+        with self.assertRaises(ValueError): r.check_ads(dup_ads,routing)
+        # Any overlap with global-direct.list is rejected.
+        direct_hit=r.ListFile([],'',[r.Group('a',rules=[('domain','apple.com')])])
+        with self.assertRaises(ValueError): r.check_ads(direct_hit,routing)
+        # Equal or broader rule swallowing a routing list is rejected.
+        swallow_same=r.ListFile([],'',[r.Group('a',rules=[('domain','baidu.com')])])
+        with self.assertRaises(ValueError): r.check_ads(swallow_same,routing)
+        swallow_parent=r.ListFile([],'',[r.Group('a',rules=[('domain','qq.com')])])
+        with self.assertRaises(ValueError): r.check_ads(swallow_parent,routing)
+
 if __name__=='__main__': unittest.main()

@@ -14,6 +14,7 @@ DIRECT_FILES = ('cn-services.list', 'global-direct.list')
 CORE_FILES = DIRECT_FILES + ('explicit-proxy.list',)
 SERVICE_PROXY_FILES = ('youtube.list', 'x.list', 'chatgpt.list', 'claude.list', 'gemini.list')
 FILES = CORE_FILES + SERVICE_PROXY_FILES
+ADS_FILE = 'ads.list'
 UPSTREAM = 'v2fly/domain-list-community'
 SHA = re.compile(r'[0-9a-f]{40}')
 BROAD = {'apple.com','icloud.com','microsoft.com','googleapis.com','gstatic.com',
@@ -56,7 +57,7 @@ class ListFile:
     groups: list[Group]
 
 
-def parse(text):
+def parse(text, *, require_upstream=True):
     groups=[]; header=[]; group=None; revision=None
     for line in text.splitlines():
         if line.startswith('# Upstream: '):
@@ -85,12 +86,12 @@ def parse(text):
         r=('full' if parts[0]=='DOMAIN' else 'domain',parts[1])
         if not valid(r): raise ValueError('Invalid/overbroad rule: '+line)
         group.rules.append(r)
-    if not revision or not groups: raise ValueError('Missing source revision or groups')
+    if (require_upstream and not revision) or not groups: raise ValueError('Missing source revision or groups')
     if len({g.name for g in groups}) != len(groups): raise ValueError('Duplicate group name')
     for g in groups:
-        if not g.sources or any(not re.fullmatch('[a-z0-9!-]+',s) for s in g.sources): raise ValueError('Invalid source list')
+        if require_upstream and (not g.sources or any(not re.fullmatch('[a-z0-9!-]+',s) for s in g.sources)): raise ValueError('Invalid source list')
         if g.mode not in ('maintain','delta','full'): raise ValueError('Unknown synchronization mode')
-    return ListFile(header,revision,groups)
+    return ListFile(header,revision or '',groups)
 
 def render(doc):
     lines=[re.sub(r'(?<= @ )[0-9a-f]{40}$',doc.revision,l) if l.startswith('# Upstream: ') else l for l in doc.header]+['']
@@ -124,6 +125,24 @@ def check(docs):
             for a in all_rules(docs[name]):
                 for c in all_rules(docs[other]):
                     if overlap(a,c): raise ValueError(f'Cross-list conflict: {name} {a} / {other} {c}')
+
+
+def check_ads(ads_doc, routing_docs):
+    rules=all_rules(ads_doc)
+    if not rules: raise ValueError('Empty rule set: '+ADS_FILE)
+    if len(set(rules)) != len(rules): raise ValueError('Duplicate rules: '+ADS_FILE)
+    for i,a in enumerate(rules):
+        for c in rules[i+1:]:
+            if overlap(a,c): raise ValueError(f'Redundant/overlapping rules in {ADS_FILE}: {a}, {c}')
+    for name,doc in routing_docs.items():
+        route_rules=all_rules(doc)
+        for ad_rule in rules:
+            for route_rule in route_rules:
+                if name=='global-direct.list':
+                    if overlap(ad_rule,route_rule):
+                        raise ValueError(f'Ads conflict with {name}: {ad_rule} / {route_rule}')
+                elif covers(ad_rule,route_rule):
+                    raise ValueError(f'Ads rule covers {name}: {ad_rule} / {route_rule}')
 
 
 class Source:
@@ -237,8 +256,13 @@ def main():
     parser.add_argument('--report',type=Path)
     args=parser.parse_args()
     docs={n:parse((args.root/n).read_text()) for n in FILES}; check(docs)
+    ads_path=args.root/ADS_FILE
+    ads_doc=parse(ads_path.read_text(),require_upstream=False) if ads_path.exists() else None
+    if ads_doc is not None: check_ads(ads_doc,docs)
     if args.command=='check':
-        print('OK: '+', '.join(f'{n}: {len(all_rules(d))}' for n,d in docs.items()));return
+        summary=[f'{n}: {len(all_rules(d))}' for n,d in docs.items()]
+        if ads_doc is not None: summary.append(f'{ADS_FILE}: {len(all_rules(ads_doc))}')
+        print('OK: '+', '.join(summary));return
     if not args.target or not args.upstream: parser.error('update requires --target and --upstream')
     revision=subprocess.check_output(['git','-C',str(args.upstream),'rev-parse','HEAD'],text=True).strip()
     doc=docs[args.target];old_revision=doc.revision
@@ -252,6 +276,7 @@ def main():
     reserved=[r for f in reserved_files for r in all_rules(docs[f])]
     changes,skipped=update(doc,old,new,revision,action,reserved)
     check(docs)
+    if ads_doc is not None: check_ads(ads_doc,docs)
     before=parse((args.root/args.target).read_text())
     removed=set(all_rules(before))-set(all_rules(doc))
     if len(removed)>max(5,len(all_rules(before))//10): raise ValueError('More than 10%/5 rules removed; manual review required')

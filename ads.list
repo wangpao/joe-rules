@@ -1,0 +1,163 @@
+# Joe Mobile Ads & Tracking | REJECT
+# Manually curated under MIT (see LICENSE); designed to pair with AWAvenue-Ads-Rule-Surge.list on the client side without bundling GPL upstream lists.
+# Edit this file directly; there is no JSON source.
+# DOMAIN = exact host; DOMAIN-SUFFIX = apex and dot-separated subdomains.
+
+# ===== Google 广告与统计 =====
+# Google AdMob、DoubleClick 与 Firebase 统计端点（不影响搜索、Gmail、YouTube 与 Play）。
+DOMAIN-SUFFIX,admob.com
+DOMAIN-SUFFIX,adservice.google.com
+DOMAIN-SUFFIX,app-analytics-services.com
+DOMAIN-SUFFIX,app-measurement.com
+DOMAIN-SUFFIX,doubleclick.net
+DOMAIN-SUFFIX,fundingchoicesmessages.google.com
+DOMAIN-SUFFIX,google-analytics.com
+DOMAIN-SUFFIX,googleadservices.com
+DOMAIN-SUFFIX,googlesyndication.com
+DOMAIN-SUFFIX,googletagservices.com
+
+# ===== AppLovin MAX / Axon / 4dvertible =====
+# AppLovin 广告聚合及其新增竞价域名（Axon / 4dvertible）。
+DOMAIN-SUFFIX,4dvertible.com
+DOMAIN-SUFFIX,applovin.com
+DOMAIN-SUFFIX,applvn.com
+DOMAIN-SUFFIX,axon.ai
+
+# ===== Digital Turbine / Fyber / AdColony =====
+# Digital Turbine 旗下移动广告聚合与激励视频 SDK。
+DOMAIN-SUFFIX,adcolony.com
+DOMAIN-SUFFIX,fyber.com
+DOMAIN-SUFFIX,inner-active.mobi
+
+# ===== Liftoff / Vungle =====
+# Liftoff 与 Vungle（含中国区加速节点）广告投放域名。
+DOMAIN-SUFFIX,chinaliftoff-creatives.io
+DOMAIN-SUFFIX,chinaliftoff.io
+DOMAIN-SUFFIX,liftoff.io
+DOMAIN-SUFFIX,vungle.akadns.net
+DOMAIN-SUFFIX,vungle.cn
+DOMAIN-SUFFIX,vungle.com
+
+# ===== Unity Ads / ironSource (LevelPlay) =====
+# Unity 与 ironSource 游戏及应用内视频广告平台。
+DOMAIN-SUFFIX,ironsrc.mobi
+DOMAIN-SUFFIX,isprog.com
+DOMAIN-SUFFIX,supersonicads.com
+DOMAIN-SUFFIX,unityads.unity3d.com
+
+# ===== 其他海外移动广告 SDK =====
+# 常见海外移动广告聚合、原生与激励 SDK。
+DOMAIN-SUFFIX,bidmachine.io
+DOMAIN-SUFFIX,chartboost.com
+DOMAIN-SUFFIX,inmobi.cn
+DOMAIN-SUFFIX,inmobi.com
+DOMAIN-SUFFIX,inmobicdn.net
+DOMAIN-SUFFIX,mbridge.com
+DOMAIN-SUFFIX,mintegral.com
+DOMAIN-SUFFIX,moloco.com
+DOMAIN-SUFFIX,ogury.co
+DOMAIN-SUFFIX,ogury.com
+DOMAIN-SUFFIX,ogury.io
+DOMAIN-SUFFIX,pubnative.net
+DOMAIN-SUFFIX,rayjump.com
+DOMAIN-SUFFIX,smaato.net
+DOMAIN-SUFFIX,tapjoy.com
+DOMAIN-SUFFIX,tapjoyads.com
+DOMAIN-SUFFIX,vervegroupinc.net
+DOMAIN-SUFFIX,vervemobile.com
+
+# ===== 海外程序化竞价交易所 (SSP / DSP) =====
+# 应用内 Header Bidding 与程序化广告竞价/监测域。
+DOMAIN-SUFFIX,3lift.com
+DOMAIN-SUFFIX,adnxs.com
+DOMAIN-SUFFIX,adsrvr.org
+DOMAIN-SUFFIX,amazon-adsystem.com
+DOMAIN-SUFFIX,bidswitch.net
+DOMAIN-SUFFIX,casalemedia.com
+DOMAIN-SUFFIX,criteo.com
+DOMAIN-SUFFIX,criteo.net
+DOMAIN-SUFFIX,doubleverify.com
+DOMAIN-SUFFIX,indexww.com
+DOMAIN-SUFFIX,lijit.com
+DOMAIN-SUFFIX,moatads.com
+DOMAIN-SUFFIX,openx.net
+DOMAIN-SUFFIX,outbrain.com
+DOMAIN-SUFFIX,pubmatic.com
+DOMAIN-SUFFIX,rubiconproject.com
+DOMAIN-SUFFIX,sharethrough.com
+DOMAIN-SUFFIX,smartadserver.com
+DOMAIN-SUFFIX,taboola.com
+DOMAIN-SUFFIX,teads.tv
+DOMAIN-SUFFIX,yieldmo.com
+
+# ===== 海外社交平台广告（仅窄子域） =====
+# 仅拦截明确广告投放与像素追踪子域，不触及主站。
+DOMAIN-SUFFIX,ads-api.twitter.com
+DOMAIN-SUFFIX,ads-twitter.com
+DOMAIN-SUFFIX,ads.linkedin.com
+DOMAIN-SUFFIX,ads.pinterest.com
+DOMAIN-SUFFIX,ads.reddit.com
+DOMAIN-SUFFIX,ads.snapchat.com
+DOMAIN-SUFFIX,ads.tiktok.com
+DOMAIN-SUFFIX,an.facebook.com
+DOMAIN-SUFFIX,analytics.tiktok.com
+DOMAIN-SUFFIX,events.redditmedia.com
+DOMAIN-SUFFIX,pixel.facebook.com
+DOMAIN-SUFFIX,tr.snapchat.com
+
+# ===== Apple 遥测与广告（不影响核心服务） =====
+# 仅拦截广告与系统遥测端点，不触及系统更新与核心服务。
+DOMAIN,advertising.apple.com
+DOMAIN,api-adservices.apple.com
+DOMAIN,iadsdk.apple.com
+DOMAIN,metrics.icloud.com
+DOMAIN,notes-analytics-events.apple.com
+DOMAIN,stocks-analytics-events.apple.com
+DOMAIN,weather-analytics-events.apple.com
+
+# ===== 移动归因、应用内推广与崩溃日志 =====
+# 移动归因 SDK、应用内推广横幅及第三方崩溃日志上报。
+DOMAIN-SUFFIX,adjust.com
+DOMAIN-SUFFIX,adjust.io
+DOMAIN-SUFFIX,adjust.net.in
+DOMAIN-SUFFIX,adjust.world
+DOMAIN-SUFFIX,appsflyer.com
+DOMAIN-SUFFIX,appsflyersdk.com
+DOMAIN-SUFFIX,braze-images.com
+DOMAIN-SUFFIX,braze.com
+DOMAIN-SUFFIX,braze.eu
+DOMAIN-SUFFIX,bugly.qq.com
+DOMAIN-SUFFIX,bugsnag.com
+DOMAIN-SUFFIX,crashlytics.com
+DOMAIN-SUFFIX,crashlyticsreports-pa.googleapis.com
+DOMAIN-SUFFIX,firebaselogging-pa.googleapis.com
+DOMAIN-SUFFIX,flurry.com
+DOMAIN-SUFFIX,kochava.com
+DOMAIN-SUFFIX,mixpanel.com
+DOMAIN-SUFFIX,onesignal.com
+DOMAIN-SUFFIX,scorecardresearch.com
+DOMAIN-SUFFIX,singular.net
+DOMAIN-SUFFIX,umeng.com
+DOMAIN-SUFFIX,umengcloud.com
+
+# ===== 国内移动广告 SDK 兜底（补充 AWAvenue） =====
+# 穿山甲、优量汇、快手联盟、百度联盟、阿里/支付宝及运营商广告兜底。
+DOMAIN-SUFFIX,adkwai.com
+DOMAIN-SUFFIX,adukwai.com
+DOMAIN-SUFFIX,beacon.qq.com
+DOMAIN-SUFFIX,ctobsnssdk.com
+DOMAIN-SUFFIX,e.qq.com
+DOMAIN-SUFFIX,gdt.qq.com
+DOMAIN-SUFFIX,m1.ad.10010.com
+DOMAIN-SUFFIX,mobads.baidu.com
+DOMAIN-SUFFIX,pangolin-sdk-toutiao-b.com
+DOMAIN-SUFFIX,pangolin-sdk-toutiao.com
+DOMAIN-SUFFIX,pangolin-sdk-toutiao1.com
+DOMAIN-SUFFIX,pglstatp-toutiao.com
+DOMAIN-SUFFIX,smartad.10010.com
+DOMAIN-SUFFIX,snowflake.qq.com
+DOMAIN-SUFFIX,tanx.com
+DOMAIN-SUFFIX,uyunad.com
+DOMAIN,adashx.m.taobao.com
+DOMAIN,h-adashx.ut.taobao.com
+DOMAIN,openmonitor.alipay-eco.com

@@ -6,6 +6,7 @@
 
 | 文件 | 用途 | 原始首版 |
 | --- | --- | --- |
+| [ads.list](ads.list) | 精简移动 App 去广告规则（海外移动广告 SDK、SSP/DSP 竞价、归因与遥测，MIT 人工维护） | 11 个平台组，126 条 |
 | [youtube.list](youtube.list) | YouTube 单独代理规则（同步保留于 `explicit-proxy.list`，按需置顶分流） | 1 个服务组，174 条 |
 | [x.list](x.list) | X / Twitter 单独代理规则（同步保留于 `explicit-proxy.list`，按需置顶分流） | 1 个服务组，23 条 |
 | [chatgpt.list](chatgpt.list) | ChatGPT / OpenAI / Sora 单独代理规则（同步保留于 `explicit-proxy.list`，按需置顶分流） | 1 个服务组，20 条 |
@@ -22,6 +23,7 @@
 
 原始下载地址（按推荐匹配顺序排列）：
 
+- https://raw.githubusercontent.com/wangpao/joe-rules/main/ads.list
 - https://raw.githubusercontent.com/wangpao/joe-rules/main/youtube.list
 - https://raw.githubusercontent.com/wangpao/joe-rules/main/x.list
 - https://raw.githubusercontent.com/wangpao/joe-rules/main/chatgpt.list
@@ -32,8 +34,9 @@
 - https://raw.githubusercontent.com/wangpao/joe-rules/main/cn-services.list
 - https://raw.githubusercontent.com/wangpao/joe-rules/main/cn-cidr.list
 
-建议先执行用户覆盖、本地网络和可选拦截规则，然后依次：（可选单服务分流：`youtube.list` / `x.list` / `chatgpt.list` / `claude.list` / `gemini.list`） → `Global Direct` → `Explicit Proxy` → `CN Services` → `CN CIDR` → 默认代理。
+建议先执行用户覆盖、本地网络和拦截规则（推荐精简移动去广告组合：`RULE-SET,https://raw.githubusercontent.com/wangpao/joe-rules/main/ads.list,Ad` + `DOMAIN-SET,https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/main/Filters/AWAvenue-Ads-Rule-Surge.list,Ad`），然后依次：（可选单服务分流：`youtube.list` / `x.list` / `chatgpt.list` / `claude.list` / `gemini.list`） → `Global Direct` → `Explicit Proxy` → `CN Services` → `CN CIDR` → 默认代理。
 
+- **为什么将 `ads.list` 置于路由规则之前，且保持 MIT 独立维护**：`ads.list` 人工精简覆盖主流海外移动 App 广告 SDK、竞价交易所、归因与崩溃日志（不混入 GPL 上游数据，可在客户端按需搭配轻量的 `AWAvenue-Ads-Rule-Surge.list` 补齐国内开屏广告），并通过 `scripts/rules.py check` 校验与 `global-direct.list` 零重叠且不吞并任何路由规则。
 - **为什么单服务代理集放在最上方（`Explicit Proxy` 之前）**：五个单服务代理集的内容同时保留在 `explicit-proxy.list` 中；客户端按“自上而下首次命中”匹配规则时，必须将需要单独指定节点/策略组的单服务文件放在 `explicit-proxy.list` 之上，分流策略才会生效（未单独订阅时可省略，直接由 `explicit-proxy.list` 统一兜底代理）。且这五个文件已校验与 `global-direct.list`、`cn-services.list` 无任何重叠，置顶不会误伤直连规则。
 - **核心顺序原理**：`Global Direct` 优先放行国外直连功能（如系统更新与 CDN）；`Explicit Proxy` 在 `CN Services` 与 IP 兜底之前锁定明确代理域名；`CN Services` 在 `CN CIDR` 之前通过域名直连国内常见服务；`CN CIDR` 在所有域名规则之后作为中国 IP 兜底；未命中的其余流量走默认代理。域名与 CIDR 重叠时按域名优先处理。
 

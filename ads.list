@@ -7,13 +7,16 @@
 # Google AdMob、DoubleClick 与 Firebase 统计端点（不影响搜索、Gmail、YouTube 与 Play）。
 DOMAIN-SUFFIX,admob.com
 DOMAIN-SUFFIX,adservice.google.com
+DOMAIN-SUFFIX,app-ads-services.com
 DOMAIN-SUFFIX,app-analytics-services.com
 DOMAIN-SUFFIX,app-measurement.com
+DOMAIN-SUFFIX,appsgrowthpromo-pa.googleapis.com
 DOMAIN-SUFFIX,doubleclick.net
 DOMAIN-SUFFIX,fundingchoicesmessages.google.com
 DOMAIN-SUFFIX,google-analytics.com
 DOMAIN-SUFFIX,googleadservices.com
 DOMAIN-SUFFIX,googlesyndication.com
+DOMAIN-SUFFIX,googletagmanager.com
 DOMAIN-SUFFIX,googletagservices.com
 DOMAIN-SUFFIX,imasdk.googleapis.com
 
@@ -68,6 +71,7 @@ DOMAIN-SUFFIX,rayjump.com
 DOMAIN-SUFFIX,smaato.net
 DOMAIN-SUFFIX,tapjoy.com
 DOMAIN-SUFFIX,tapjoyads.com
+DOMAIN-SUFFIX,thecatmachine.com
 DOMAIN-SUFFIX,vervegroupinc.net
 DOMAIN-SUFFIX,vervemobile.com
 
@@ -98,6 +102,7 @@ DOMAIN-SUFFIX,yieldmo.com
 # ===== 海外社交平台广告（仅窄子域） =====
 # 仅拦截明确广告投放与像素追踪子域，不触及主站。
 DOMAIN-SUFFIX,ads-api.twitter.com
+DOMAIN-SUFFIX,ads-api.x.com
 DOMAIN-SUFFIX,ads-twitter.com
 DOMAIN-SUFFIX,ads.linkedin.com
 DOMAIN-SUFFIX,ads.pinterest.com
@@ -110,12 +115,14 @@ DOMAIN-SUFFIX,events.redditmedia.com
 DOMAIN-SUFFIX,pixel.facebook.com
 DOMAIN-SUFFIX,tr.snapchat.com
 DOMAIN,ep7.facebook.com
+DOMAIN,snap.licdn.com
 
 # ===== Apple 遥测与广告（不影响核心服务） =====
 # 仅拦截广告与系统遥测端点，不触及系统更新与核心服务。
 DOMAIN,advertising.apple.com
 DOMAIN,api-adservices.apple.com
 DOMAIN,iadsdk.apple.com
+DOMAIN,metrics-config.icloud.com
 DOMAIN,metrics.icloud.com
 DOMAIN,notes-analytics-events.apple.com
 DOMAIN,stocks-analytics-events.apple.com
@@ -140,20 +147,27 @@ DOMAIN-SUFFIX,crashlyticsreports-pa.googleapis.com
 DOMAIN-SUFFIX,deepinstall.com
 DOMAIN-SUFFIX,firebaselogging-pa.googleapis.com
 DOMAIN-SUFFIX,flurry.com
+DOMAIN-SUFFIX,hs-analytics.net
+DOMAIN-SUFFIX,hs-banner.com
+DOMAIN-SUFFIX,ingest.de.sentry.io
 DOMAIN-SUFFIX,kochava.com
 DOMAIN-SUFFIX,mixpanel.com
+DOMAIN-SUFFIX,moengage.com
 DOMAIN-SUFFIX,onesignal.com
 DOMAIN-SUFFIX,scorecardresearch.com
 DOMAIN-SUFFIX,singular.net
 DOMAIN-SUFFIX,sk-diagnostics.com
 DOMAIN-SUFFIX,umeng.com
 DOMAIN-SUFFIX,umengcloud.com
+DOMAIN,static.cloudflareinsights.com
 
 # ===== 国内移动广告 SDK 兜底（补充 AWAvenue） =====
 # 穿山甲、优量汇、快手联盟、百度联盟、阿里/支付宝及运营商广告兜底。
 DOMAIN-SUFFIX,adkwai.com
 DOMAIN-SUFFIX,adukwai.com
+DOMAIN-SUFFIX,alibabachengdun.com
 DOMAIN-SUFFIX,beacon.qq.com
+DOMAIN-SUFFIX,cl2009.com
 DOMAIN-SUFFIX,ctobsnssdk.com
 DOMAIN-SUFFIX,e.qq.com
 DOMAIN-SUFFIX,gdt.qq.com
@@ -163,11 +177,15 @@ DOMAIN-SUFFIX,pangolin-sdk-toutiao-b.com
 DOMAIN-SUFFIX,pangolin-sdk-toutiao.com
 DOMAIN-SUFFIX,pangolin-sdk-toutiao1.com
 DOMAIN-SUFFIX,pglstatp-toutiao.com
+DOMAIN-SUFFIX,rmonitor.qq.com
 DOMAIN-SUFFIX,shuzilm.cn
 DOMAIN-SUFFIX,smartad.10010.com
 DOMAIN-SUFFIX,snowflake.qq.com
+DOMAIN-SUFFIX,sofire.baidu.com
 DOMAIN-SUFFIX,tanx.com
+DOMAIN-SUFFIX,tdid.m.qq.com
 DOMAIN-SUFFIX,uyunad.com
 DOMAIN,adashx.m.taobao.com
 DOMAIN,h-adashx.ut.taobao.com
 DOMAIN,openmonitor.alipay-eco.com
+DOMAIN,th.pinduoduo.com

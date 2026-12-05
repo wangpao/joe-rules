@@ -110,6 +110,9 @@ class RoutingTests(unittest.TestCase):
             'imasdk.googleapis.com','x.everestop.io','pok.mintegral.net','api2.deepinstall.com','idfa2.shuzilm.cn',
             'ep7.facebook.com','himpressions.aflink.com','ingest.sk-diagnostics.com',
             'x.blueduckredapple.com',
+            'x.thecatmachine.com','www.app-ads-services.com','www.googletagmanager.com',
+            'ads-api.x.com','sdk-02.moengage.com','rmonitor.qq.com',
+            'metrics-config.icloud.com','o4509435264499712.ingest.de.sentry.io',
         ):
             self.assertTrue(matches_ads(ad_host),f'Expected {ad_host} to match {r.ADS_FILE}')
         for safe_host in (

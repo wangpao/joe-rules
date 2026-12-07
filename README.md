@@ -52,26 +52,24 @@
 
 修改内容：严格校验 IPv4/IPv6 网段格式，去重并合并相邻/重叠网段以最小化聚合，并转换为 Surge `IP-CIDR` / `IP-CIDR6` 行。上游 commit、日期、源下载链接和 SHA-256 都记录在 `.list` 头部，不另存 JSON 或重复 IPv4/IPv6 文件。
 
-独立的 **Update CN CIDR** 工作流每周一北京时间 06:23 检查上游最新 commit（未变化时跳过下载），也可手动运行。新版产生独立 PR，审核合并后发布；源文件不可用、格式错误或地址覆盖总量变动超过 10% 时失败并保留已发布文件。构建校验转换前后地址覆盖完全一致、无重复、无重叠且最小聚合。这些检查不代表路由连通性验证。
+独立的 **Update CN CIDR** 工作流每周一北京时间 **06:33** 检查上游最新 commit（未变化时跳过下载），也可手动运行。校验通过后直接提交并推送到 `main` 发布；源文件不可用、格式错误或地址覆盖总量变动超过 10% 时立即中止并保留已发布文件。构建校验转换前后地址覆盖完全一致、无重复、无重叠且最小聚合。这些检查不代表路由连通性验证。
 
 ## GitHub Actions 自动更新
 
-每周一北京时间 **06:23** 检查上游；也可在 Actions → Update rules → Run workflow 手动运行。GitHub 排程可能延迟。
+每周一北京时间 **06:23** 检查上游（`Update CN CIDR` 于 **06:33** 运行）；也可在 Actions → Update rules → Run workflow 手动运行。GitHub 排程可能延迟。
 
-八个域名更新任务独立运行、独立建立更新 PR，分支分别为 `automation/update-youtube`、`automation/update-x`、`automation/update-chatgpt`、`automation/update-claude`、`automation/update-gemini`、`automation/update-global-direct`、`automation/update-explicit-proxy`、`automation/update-cn-services`。没有规则变化就不提交、不创建空 PR；不会自动合并到 main。PR 合并后，原始下载链接自然提供新版本。
+`Update rules` 单任务顺序更新全部八份由 V2Fly 驱动的域名名单（`cn-services.list`、`global-direct.list`、`explicit-proxy.list`、`youtube.list`、`x.list`、`chatgpt.list`、`claude.list`、`gemini.list`），运行全量跨表冲突校验与回归测试通过后，若有规则变化就直接提交并推送到 `main`，没有规则变化则跳过提交。
 
-自动化不需要个人 token，使用本仓库的临时 `GITHUB_TOKEN`。仓库 Actions 设置需要允许 GitHub Actions 创建 PR。只有更新任务有 contents/pull-requests 写权限；普通检查为只读。Action 依赖固定到完整 commit，远程上游仅作为数据读取，不执行其脚本。
-
-由 `GITHUB_TOKEN` 创建的 PR 不一定触发另一轮 PR 工作流，因此更新任务在创建 PR 前已对全部规则名单运行检查与回归测试。若多个更新 PR 先后合并，合并前仍应确认当前分支检查结果；与直连名单冲突或核心名单间的跨名单冲突会使检查失败。
+自动化不需要个人 token，使用本仓库的临时 `GITHUB_TOKEN`（仅更新任务有 `contents: write` 权限；普通检查为只读）。Action 依赖固定到完整 commit，远程上游仅作为数据读取，不执行其脚本。任何跨表冲突、宽泛父域、删减超过 10%（或 5 条）等熔断规则触发时都会中止提交并发送失败告警邮件。
 
 公开仓库若长期无活动，GitHub 可能在 60 天后停用定时工作流，需要重新启用。失败可在 Actions 查看，是否发送通知取决于你的 GitHub 通知设置。
 
 ### 更新范围
 
-- **默认 maintain**：保持人工选择的范围，检查每条规则在新版上游是否仍受支持；来源删除或出现相反国家属性时提出移除。不因为集团名单新增产品，就自动扩大路由范围。
+- **默认 maintain**：保持人工选择的范围，检查每条规则在新版上游是否仍受支持；来源删除或出现相反国家属性时移除。不因为集团名单新增产品，就自动扩大路由范围。
 - **`# @sync: delta`**：同步基线之后新增的合规域名，不把历史上已经排除的域名一次性加入。当前用于主集合中的拼多多、知乎、喜马拉雅、Keep、虎牙、Signal、Perplexity 等窄范围来源。
 - **`# @sync: full`**：完整镜像所属 `@sources` 中全部合规的 `DOMAIN` / `DOMAIN-SUFFIX` 规则（自动过滤 `@ads`、相反国家属性、宽泛根域、直连冲突与被更宽规则覆盖的冗余子域），即使上游补录历史项或放开属性也会自动补齐。当前用于五个独立的单服务代理集（`youtube.list`、`x.list`、`chatgpt.list`、`claude.list`、`gemini.list`）以及 `explicit-proxy.list` 中对应的五个分组。
-- 新增上游规则可能仍有误分类；**更新 PR 就是审阅这些变化的地方**。新增更宽的父域、共享 CDN 根域、关键词、正则、相反国家属性会被跳过或阻止。
+- 新增更宽的父域、共享 CDN 根域、关键词、正则、相反国家属性会被自动跳过或阻止；每次自动更新的详细变更摘要保存在 GitHub Actions 运行摘要与提交记录中。
 - 超过 10%（最低阈值 5 条）的删除、整个服务组变空、缺失来源、解析错误、跨名单冲突会使任务失败，不发布半成品。
 - 未变化时保留原基线版本，避免只有版本号变化的维护噪声。
 

@@ -1,5 +1,5 @@
 # Joe Gemini / AI Studio / NotebookLM | PROXY
-# Upstream: v2fly/domain-list-community @ 9d4869e1fc713e48b6e6764e8cd271fda17a7198
+# Upstream: v2fly/domain-list-community @ 3b638b55da25c985a89e9e00fe124030dea87eab
 # License: MIT; see LICENSE. Edit this file directly; there is no JSON source.
 # DOMAIN = exact host; DOMAIN-SUFFIX = apex and dot-separated subdomains.
 
@@ -23,6 +23,7 @@ DOMAIN-SUFFIX,geller-pa.googleapis.com
 DOMAIN-SUFFIX,gemini.google
 DOMAIN-SUFFIX,gemini.google.com
 DOMAIN-SUFFIX,gemini.gstatic.com
+DOMAIN-SUFFIX,gemma.ai
 DOMAIN-SUFFIX,generativeai.google
 DOMAIN-SUFFIX,generativelanguage.googleapis.com
 DOMAIN-SUFFIX,jules.google

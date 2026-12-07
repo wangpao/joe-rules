@@ -1,13 +1,13 @@
 # Joe CN CIDR — DIRECT fallback
-# Upstream: gaoyifan/china-operator-ip @ 183634334ee83b49c1628482e368447064497801 (2026-12-06)
+# Upstream: gaoyifan/china-operator-ip @ cf1134831ca98a0fc08eea347faaa2fcb0663674 (2026-12-07)
 # License: MIT; see LICENSE.
-# Source IPv4: https://raw.githubusercontent.com/gaoyifan/china-operator-ip/183634334ee83b49c1628482e368447064497801/china.txt
-# Source IPv4 SHA256: 6aa839f44925777d06a637342c6680688d09080665a6be8aad24924abfb523ee
-# Source IPv6: https://raw.githubusercontent.com/gaoyifan/china-operator-ip/183634334ee83b49c1628482e368447064497801/china6.txt
-# Source IPv6 SHA256: 30d205aea881630b1b96f6ff982c2f49c7c9218b07348702d7bda678eecd6b87
+# Source IPv4: https://raw.githubusercontent.com/gaoyifan/china-operator-ip/cf1134831ca98a0fc08eea347faaa2fcb0663674/china.txt
+# Source IPv4 SHA256: 9d777ee5588b54afef077c4ef3de9f7a8d22ea39cfab93f13e78079fb4daf3bb
+# Source IPv6: https://raw.githubusercontent.com/gaoyifan/china-operator-ip/cf1134831ca98a0fc08eea347faaa2fcb0663674/china6.txt
+# Source IPv6 SHA256: 1f6e369506555dad88c6a948383eea308cee275c096e2facf4b11839bffb261e
 # Changes: normalized and minimally aggregated into Surge IP-CIDR / IP-CIDR6 rules.
 
-# ===== IPv4 (4146) =====
+# ===== IPv4 (4149) =====
 IP-CIDR,1.1.8.0/24
 IP-CIDR,1.2.4.0/24
 IP-CIDR,1.8.1.0/24
@@ -1548,6 +1548,7 @@ IP-CIDR,110.40.16.0/24
 IP-CIDR,110.40.128.0/17
 IP-CIDR,110.41.0.0/16
 IP-CIDR,110.42.0.0/20
+IP-CIDR,110.42.16.0/24
 IP-CIDR,110.42.18.0/23
 IP-CIDR,110.42.20.0/22
 IP-CIDR,110.42.24.0/21
@@ -4094,7 +4095,9 @@ IP-CIDR,223.122.18.0/23
 IP-CIDR,223.122.20.0/22
 IP-CIDR,223.122.26.0/23
 IP-CIDR,223.122.29.0/24
-IP-CIDR,223.123.176.0/21
+IP-CIDR,223.123.176.0/22
+IP-CIDR,223.123.180.0/23
+IP-CIDR,223.123.182.0/24
 IP-CIDR,223.123.198.0/23
 IP-CIDR,223.123.206.0/23
 IP-CIDR,223.123.208.0/20
@@ -4155,7 +4158,7 @@ IP-CIDR,223.252.222.0/24
 IP-CIDR,223.255.236.0/22
 IP-CIDR,223.255.252.0/23
 
-# ===== IPv6 (1287) =====
+# ===== IPv6 (1288) =====
 IP-CIDR6,2001:250::/30
 IP-CIDR6,2001:254::/33
 IP-CIDR6,2001:255::/32
@@ -4470,6 +4473,7 @@ IP-CIDR6,2404:bc0:4620::/44
 IP-CIDR6,2404:bc0:4f00::/43
 IP-CIDR6,2404:1c80::/32
 IP-CIDR6,2404:3700::/48
+IP-CIDR6,2404:4540::/48
 IP-CIDR6,2404:4dc0::/32
 IP-CIDR6,2404:6380::/48
 IP-CIDR6,2404:6380:1000::/48
